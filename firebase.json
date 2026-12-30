@@ -1,0 +1,8 @@
+{
+  "hosting": {
+    "public": "hosting",
+    "ignore": ["**/.*"],
+    "rewrites": [{"source": "**", "destination": "/index.html"}]
+  },
+  "firestore": {"rules": "firestore.rules"}
+}

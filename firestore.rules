@@ -1,10 +1,51 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // This application uses the server-side Firebase Admin SDK.
-    // Browser/client Firestore access is denied; authorization lives in Java.
-    match /{document=**} {
-      allow read, write: if false;
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function validText(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max;
+    }
+    function account(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+    function contractor(uid) {
+      return owns(uid) && account(uid).role == 'contractor';
+    }
+    match /users/{uid} {
+      allow get: if owns(uid);
+      allow create: if owns(uid)
+        && request.resource.data.keys().hasOnly(['email','fullname','phone','city','role','createdAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role in ['owner','contractor']
+        && validText(request.resource.data.fullname, 100)
+        && validText(request.resource.data.city, 100)
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('[+0-9() -]{7,20}')
+        && request.resource.data.createdAt == request.time;
+    }
+    match /profiles/{uid} {
+      allow read: if resource.data.availability == true || owns(uid);
+      allow create, update: if contractor(uid)
+        && request.resource.data.keys().hasOnly(['fullname','city','service','experience','description','availability','updatedAt'])
+        && request.resource.data.fullname == account(uid).fullname
+        && request.resource.data.city == account(uid).city
+        && request.resource.data.service in ['Mason','Building Contractor','Painter','Plumber','Electrician','Carpenter','Tiler']
+        && request.resource.data.experience is int
+        && request.resource.data.experience >= 0 && request.resource.data.experience <= 70
+        && validText(request.resource.data.description, 1000)
+        && request.resource.data.availability is bool
+        && request.resource.data.updatedAt == request.time;
+    }
+    match /contacts/{uid} {
+      allow get: if request.auth != null
+        && get(/databases/$(database)/documents/profiles/$(uid)).data.availability == true;
+      allow create, update: if contractor(uid)
+        && request.resource.data.keys().hasOnly(['phone'])
+        && request.resource.data.phone == account(uid).phone
+        && getAfter(/databases/$(database)/documents/profiles/$(uid)).data.availability == true;
+      allow delete: if contractor(uid);
     }
   }
 }
