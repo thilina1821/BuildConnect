@@ -188,6 +188,7 @@ async function render() {
   }
   main.innerHTML = pages[page];
   const form = main.querySelector("form");
+  if (page === "owner") form.city.value = account.city || "";
   for (const field of main.querySelectorAll("[data-field]")) {
     field.textContent = account?.[field.dataset.field] || "";
   }
