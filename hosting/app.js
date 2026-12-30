@@ -17,6 +17,9 @@ const services = ["Mason", "Building Contractor", "Painter", "Plumber", "Electri
 function showError(error) {
   const message = {
     "auth/email-already-in-use": "This email is already registered. Please log in.",
+    "auth/invalid-email": "Enter a valid email address.",
+    "auth/network-request-failed": "Check your internet connection and try again.",
+    "auth/user-disabled": "This account is disabled.",
     "auth/invalid-credential": "Incorrect email or password.",
     "auth/too-many-requests": "Please wait before trying again.",
     "permission-denied": "Access denied. Please check your account and try again."
@@ -59,9 +62,18 @@ async function register(data) {
   location.replace("/dashboard");
 }
 
-function card(profile, phone) {
+function loginDestination() {
+  const params = new URLSearchParams(location.search);
+  const profile = params.get("contact");
+  if (!profile) return "/dashboard";
+  params.delete("contact");
+  return "/contractors?" + params.toString() + "#" + encodeURIComponent(profile);
+}
+
+function card(profile, phone, id) {
   const article = document.createElement("article");
   article.className = "contractor-card";
+  article.id = id;
   article.innerHTML = '<div class="contractor-top"><span class="avatar"></span><div><h3></h3><p class="muted"></p></div></div><div class="facts"><span></span><span></span></div><p class="description"></p><div class="contact"></div>';
   const name = profile.fullname || profile.fullName || "";
   article.querySelector(".avatar").textContent = name.slice(0, 2).toUpperCase();
@@ -74,6 +86,9 @@ function card(profile, phone) {
   const number = phone?.replace(/[^+0-9]/g, "");
   if (!auth.currentUser) {
     contact.innerHTML = '<a class="button secondary" href="/login">Log in to contact</a>';
+    const params = new URLSearchParams(location.search);
+    params.set("contact", id);
+    contact.querySelector("a").href = "/login?" + params.toString();
   } else if (/^\+?[0-9]{7,15}$/.test(number)) {
     const call = document.createElement("a");
     call.className = "button secondary";
@@ -109,7 +124,12 @@ async function directory(form) {
   if (!matches.length) grid.textContent = "No matching professionals yet.";
   for (const record of matches) {
     const contact = auth.currentUser && await getDoc(doc(db, "contacts", record.id));
-    grid.append(card(record.data(), contact?.data()?.phone));
+    const listing = card(record.data(), contact?.data()?.phone, record.id);
+    grid.append(listing);
+    if (location.hash === "#" + encodeURIComponent(record.id)) {
+      listing.scrollIntoView({ block: "center" });
+      listing.querySelector(".contact a")?.focus({ preventScroll: true });
+    }
   }
 }
 
@@ -155,6 +175,9 @@ async function render() {
   };
   let page = path.slice(1) || "home";
   let account;
+  if (user && page === "login" && new URLSearchParams(location.search).has("contact")) {
+    return location.replace(loginDestination());
+  }
   if (page === "dashboard" || (user && ["login", "register"].includes(page))) {
     if (!user) return location.replace("/login");
     account = (await getDoc(doc(db, "users", user.uid))).data();
@@ -184,9 +207,23 @@ async function render() {
     }
     submit(form, register);
   }
+  if (page === "login") {
+    form.email.value = form.email.value.trim();
+    form.email.addEventListener("input", () => {
+      form.email.value = form.email.value.trim();
+    });
+    form.addEventListener("invalid", event => {
+      main.querySelector('[role="alert"]').textContent = event.target.validationMessage;
+    }, true);
+    if (new URLSearchParams(location.search).has("contact")) {
+      main.querySelector('[role="alert"]').textContent = "Sign in to see this contractor’s contact details.";
+    }
+  }
   if (page === "login") submit(form, async data => {
+    const alert = main.querySelector('[role="alert"]');
+    alert.textContent = "Signing in…";
     await signInWithEmailAndPassword(auth, data.email.trim(), data.password);
-    location.replace("/dashboard");
+    location.replace(loginDestination());
   });
   if (page === "contractors") await directory(form);
   if (page === "contractor") await editProfile(form, user, account);
