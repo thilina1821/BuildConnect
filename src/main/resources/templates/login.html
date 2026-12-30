@@ -1,0 +1,7 @@
+<section class="auth-page wrap"><div class="auth-intro"><p class="eyebrow">WELCOME BACK</p><h1>Your next project starts here.</h1><p>Log in to manage your account, find professionals or update your contractor profile.</p></div><div class="panel auth-panel"><h2>Log in to BuildConnect</h2><p class="muted">New here? <a href="/register">Create an account</a></p>{{NOTICE}}
+<form method="post" action="/login" class="stack">
+<input type="hidden" name="csrf" value="{{CSRF}}">
+<label>Email address<input type="email" name="email" autocomplete="email" value="{{EMAIL}}" required></label>
+<label>Password<input type="password" name="password" autocomplete="current-password" maxlength="128" required></label>
+<button class="button wide" type="submit">Log in</button>
+</form><p class="form-note"><a href="/">← Back to home</a></p></div></section>

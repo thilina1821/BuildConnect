@@ -1,0 +1,8 @@
+<section class="page-head"><div class="wrap"><p class="eyebrow">CONTRACTOR DASHBOARD</p><h1>Welcome, {{FULLNAME}}</h1><p>Build your professional profile and make it easier for house owners to find you.</p></div></section>
+<section class="wrap section dashboard"><div class="panel"><div class="section-heading"><h2>Your professional profile</h2></div><p class="status">{{PROFILE_STATUS}}</p>{{NOTICE}}
+<form method="post" action="/profile" class="stack"><input type="hidden" name="csrf" value="{{CSRF}}">
+<div class="form-grid"><label>Service<select name="service" required>{{SERVICE_OPTIONS}}</select></label><label>Years of experience<input type="number" name="experience" min="0" max="70" value="{{EXPERIENCE}}" required></label></div>
+<label>Professional description<textarea name="description" rows="5" maxlength="1000" placeholder="Describe your experience and the work you provide." required>{{DESCRIPTION}}</textarea></label>
+<label class="check"><input name="availability" type="checkbox" value="true"{{CHECKED}}> Publish my profile and share my registered phone number with signed-in users</label>
+<button class="button" type="submit">Save profile</button></form></div>
+<aside class="panel"><h2>Your account</h2><dl><dt>Name</dt><dd>{{FULLNAME}}</dd><dt>Email</dt><dd>{{EMAIL}}</dd><dt>Contact number</dt><dd>{{PHONE}}</dd><dt>City</dt><dd>{{CITY}}</dd><dt>Account type</dt><dd>Construction professional</dd></dl><a class="button secondary wide" href="/contractors">View directory</a></aside></section>

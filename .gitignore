@@ -1,0 +1,8 @@
+target/
+*.class
+*.log
+.env
+firebase-key*.json
+*firebase-adminsdk*.json
+.idea/
+.vscode/

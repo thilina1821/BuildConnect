@@ -1,0 +1,23 @@
+<section class="hero"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">BUILD WITH CONFIDENCE</p>
+    <h1>Build your dream home.<br><em>Find the right people.</em></h1>
+    <p>Connect with masons, building contractors and skilled professionals in your city. Find the right experience for your next project.</p>
+    <div class="hero-actions"><a class="button" href="/contractors">Find professionals →</a><a class="button hero-secondary" href="/register">Join as a professional</a></div>
+  </div>
+  <div class="hero-panel"><p class="eyebrow">FIND A PROFESSIONAL</p><h2>What do you need help with?</h2>
+    <form action="/contractors" method="get" class="stack">
+      <label for="hero-city">Your city</label><input id="hero-city" name="city" list="cities" placeholder="e.g. Gampaha"><datalist id="cities">{{CITY_LIST}}</datalist>
+      <label for="hero-service">Service</label><select id="hero-service" name="service"><option value="">All services</option><option>Mason</option><option>Building Contractor</option><option>Painter</option><option>Plumber</option><option>Electrician</option><option>Carpenter</option><option>Tiler</option></select>
+      <button class="button wide" type="submit">Search now</button>
+    </form>
+  </div>
+</div></section>
+<section class="section wrap"><div class="section-heading"><div><p class="eyebrow">SERVICES</p><h2>Find help for every stage</h2></div><a class="text-link" href="/contractors">View all professionals →</a></div>
+<div class="service-grid">
+  <a class="service" href="/contractors?service=Mason"><span class="service-icon">M</span><h3>Masons</h3><p>Brickwork, plastering and foundations.</p><span class="text-link">Find masons →</span></a>
+  <a class="service" href="/contractors?service=Building%20Contractor"><span class="service-icon">B</span><h3>Building contractors</h3><p>Manage construction from start to finish.</p><span class="text-link">Find contractors →</span></a>
+  <a class="service" href="/contractors?service=Painter"><span class="service-icon">P</span><h3>Painters</h3><p>Interior and exterior finishing.</p><span class="text-link">Find painters →</span></a>
+  <a class="service" href="/contractors?service=Electrician"><span class="service-icon">E</span><h3>Electricians</h3><p>Wiring and electrical installation.</p><span class="text-link">Find electricians →</span></a>
+</div></section>
+<section class="section about"><div class="wrap"><div class="section-heading"><h2>How BuildConnect works</h2></div><div class="steps"><article><h3>Search locally</h3><p>Choose your city and the service you need.</p></article><article><h3>Compare profiles</h3><p>Review contractors' experience and descriptions.</p></article><article><h3>Get in touch</h3><p>Sign in to view contact options and discuss your project directly.</p></article></div></div></section>
